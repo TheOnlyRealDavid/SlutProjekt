@@ -5,7 +5,31 @@ public class DropperSpawner : MonoBehaviour
 
     [SerializeField]
     GameObject DropperPrefab;
-    
+
+    Animator Color;
+    playerController player;
+
+    void Start()
+    {
+        Color = GetComponent<Animator>();    
+        player = FindObjectOfType<playerController>();
+        Color.Play("DropperSpawnerRed");
+    }
+
+    void Update()
+    {   
+        if (player == null) return;
+
+        if (player.playerMoney >= dropperPrice)
+        {
+            Color.Play("DropperSpawner"); // kan köpa
+        }
+        else
+        {
+            Color.Play("DropperSpawnerRed"); // kan inte köpa
+        }
+    }
+
     static int dropperPrice = 100; // Static för att alla cloner ska dela på samma variabel
 
        void OnTriggerEnter2D(Collider2D collision)
