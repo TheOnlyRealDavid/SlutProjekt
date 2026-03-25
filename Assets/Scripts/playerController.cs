@@ -5,10 +5,15 @@ using UnityEngine.InputSystem;
 public class playerController : MonoBehaviour
 {
     
-    Vector2 movement = Vector2.zero;
+    Vector2 movement = Vector2.zero; // sparar gubbens röreslemängd
     [SerializeField]
-    float speed = 5;
+    float speed = 5; //hur snabby gubben springer
 
+    [SerializeField]
+    float jumpForce = 10; //Hur kraftigt gubben hoppar
+
+    Rigidbody2D rb;
+    bool isGrounded; // kommer senare kolla om gubben är på marken
     Animator anim;
 
     [SerializeField]
@@ -18,20 +23,19 @@ public class playerController : MonoBehaviour
     {
         anim = GetComponent<Animator>();
         anim.Play("Idle");
-        // playerMoney = 0;
+        rb = GetComponent<Rigidbody2D>(); // här hämtar den rigidbody i gubben och rb referarade vi tidigare till rigidbody
     }
 
-
-    void Update()
+    void FixedUpdate()
     {
-        transform.Translate(movement * Time.deltaTime);
-        
+        // Flyttar gubben i X-led men låter Y styras av fysik
+        rb.linearVelocity = new Vector2(movement.x, rb.linearVelocity.y); 
     }
 
     void OnMove(InputValue value)
     {
         Vector2 vector = value.Get<Vector2>();
-        movement = Vector2.one * vector * speed;
+        movement = vector * speed;
 
         if(movement.magnitude == 0)
         {
@@ -46,6 +50,32 @@ public class playerController : MonoBehaviour
         {
             anim.Play("WalkRight");
         }
+    }
+
+    void OnJump(InputValue value)
+    {
+        // Hoppar bara om spelaren är på marken
+        if (isGrounded)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce); // Ger spelaren uppåt-kraft
+        }
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        foreach (ContactPoint2D contact in collision.contacts)
+        {
+            // Om vi träffar något underifrån (normal pekar uppåt)
+            if (contact.normal.y > 0.5f)
+            {
+                isGrounded = true;
+            }
+        }
+    }
+
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        isGrounded = false;
     }
 
     void OnTriggerEnter2D(Collider2D collision)
