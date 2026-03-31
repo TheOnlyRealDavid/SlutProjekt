@@ -37,16 +37,16 @@ public class playerController : MonoBehaviour
         Vector2 vector = value.Get<Vector2>();
         movement = vector * speed;
 
-        if(movement.magnitude == 0)
+        if(movement.magnitude == 0) // när jag står stilla så spelas animationen Idle
         {
             anim.Play("Idle");
         }
-        else if (movement.x < 0)
+        else if (movement.x < 0) //när jag rör mig åt vänster så spelas animationen WalkLeft
         {
             anim.Play("WalkLeft");
         }
 
-        else if (movement.x > 0)
+        else if (movement.x > 0) //när jag rör mig åt höger spelas animationen WalkRight
         {
             anim.Play("WalkRight");
         }
@@ -54,8 +54,7 @@ public class playerController : MonoBehaviour
 
     void OnJump(InputValue value)
     {
-        // Hoppar bara om spelaren är på marken
-        if (isGrounded)
+        if (isGrounded) // Hoppar bara om spelaren är på marken
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce); // Ger spelaren uppåt-kraft
         }
@@ -65,10 +64,9 @@ public class playerController : MonoBehaviour
     {
         foreach (ContactPoint2D contact in collision.contacts)
         {
-            // Om vi träffar något underifrån (normal pekar uppåt)
-            if (contact.normal.y > 0.5f)
+            if (contact.normal.y > 0.5f)   // Om vi träffar något underifrån (normal pekar uppåt)
             {
-                isGrounded = true;
+                isGrounded = true; // Jag är på marken säts som true och jag kan hoppa igen
             }
         }
     }
@@ -78,7 +76,7 @@ public class playerController : MonoBehaviour
         isGrounded = false;
     }
 
-    void OnTriggerEnter2D(Collider2D collision)
+    void OnTriggerEnter2D(Collider2D collision) // kollitionen med Moneygenerator spriten ger mig player money
     {
         moneyGenerator generator = collision.gameObject.GetComponent<moneyGenerator>();
         playerMoney += generator.money;
