@@ -78,9 +78,13 @@ public class playerController : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D collision) // kollitionen med Moneygenerator spriten ger mig player money
     {
-        moneyGenerator generator = collision.gameObject.GetComponent<moneyGenerator>();
-        playerMoney += generator.money;
-        generator.money = 0;
+        if(collision.CompareTag("MoneyGenerator")) // nu har jag förmodligen gjort så att när jag bara collidar med  MoneyGenerator så körs koden och inte när jag kollidar med vas som helst som det tidigare var
+        {
+            moneyGenerator generator = collision.GetComponent<moneyGenerator>();
+            playerMoney += generator.money;
+            generator.money = 0;
+            
+        }
     }
 
 
